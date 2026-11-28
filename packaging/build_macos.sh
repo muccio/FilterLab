@@ -63,6 +63,12 @@ fi
 echo "Verifying compiled bundle (--check-build)..."
 "${APP_PATH}/Contents/MacOS/FilterLab" --check-build
 
+echo "Applying permissions and ad-hoc code signature to FilterLab.app..."
+chmod -R 755 "${APP_PATH}"
+chmod +x "${APP_PATH}/Contents/MacOS/"*
+xattr -cr "${APP_PATH}"
+codesign --force --deep --sign - "${APP_PATH}"
+
 echo "Creating zipped .app archive..."
 APP_ZIP="FilterLab-${VERSION}-macos-${ARCH}.app.zip"
 (cd "${PROJECT_ROOT}/dist" && ditto -c -k --sequesterRsrc --keepParent "FilterLab.app" "${APP_ZIP}")
@@ -72,6 +78,17 @@ DMG_STAGING="${PROJECT_ROOT}/dist/dmg_staging"
 rm -rf "${DMG_STAGING}"
 mkdir -p "${DMG_STAGING}"
 cp -R "${APP_PATH}" "${DMG_STAGING}/"
+
+cat << 'EOF' > "${DMG_STAGING}/Fix_macOS_Permissions.command"
+#!/bin/bash
+DIR="$(cd "$(dirname "$0")" && pwd)"
+echo "Rimozione quarantena Gatekeeper nella cartella: $DIR"
+xattr -cr "$DIR"/*.app 2>/dev/null
+echo "Operazione completata! Ora puoi spostare FilterLab.app in /Applications e avviarla."
+read -p "Premi INVIO per chiudere..."
+EOF
+chmod +x "${DMG_STAGING}/Fix_macOS_Permissions.command"
+
 ln -s /Applications "${DMG_STAGING}/Applications"
 
 DMG_OUTPUT="${PROJECT_ROOT}/dist/FilterLab-${VERSION}-macos-${ARCH}.dmg"

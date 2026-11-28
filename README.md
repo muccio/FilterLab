@@ -56,6 +56,19 @@ Scarica i pacchetti precompilati dalla sezione **[GitHub Releases](https://githu
   - `FilterLab-Setup-1.0.1-windows-x64.exe` — Installer guidato Inno Setup con collegamenti Start/Desktop.
   - `FilterLab-1.0.1-windows-x64-portable.zip` — Cartella portatile con `FilterLab.exe`.
 
+### 🍎 Installazione su macOS (Risoluzione blocco Gatekeeper / "File danneggiato")
+
+Poiché le build open-source non sono firmate con un certificato Apple Developer a pagamento, macOS applica l'attributo di quarantena ai file scaricati dal browser, mostrando l'avviso *"è danneggiato e non può essere aperto"* o *"Impossibile aprire l'applicazione"* (senza il pulsante "Apri comunque" nelle Impostazioni di Sistema).
+
+Apri il **Terminale** e lancia questi comandi dopo aver copiato `FilterLab.app` in `/Applications`:
+
+```bash
+xattr -cr "/Applications/FilterLab.app"
+chmod +x "/Applications/FilterLab.app/Contents/MacOS/"*
+codesign --force --deep --sign - "/Applications/FilterLab.app"
+```
+*(Suggerimento: puoi scrivere `xattr -cr ` nel Terminale, lasciare uno spazio e trascinare direttamente `FilterLab.app` dentro la finestra del Terminale, poi premere Invio).*
+
 ---
 
 ## 🛠️ Avvio da Codice Sorgente & Sviluppo
